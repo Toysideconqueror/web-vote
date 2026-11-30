@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vote Team - AI Thực Chiến</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1d2433;
+    --muted: #667085;
+    --line: #e3e7ef;
+    --primary: #f26f21;      /* cam FPT */
+    --primary-dark: #d65a10;
+    --ok: #1a7f4b;
+    --ok-bg: #e7f6ee;
+    --err: #b42318;
+    --err-bg: #fdecea;
+    --info-bg: #eef4ff;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #f26f21, #f7a21b);
+    color: #fff;
+    padding: 28px 16px 64px;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  header p { margin: 0; opacity: .92; }
+  main { max-width: 860px; margin: -44px auto 40px; padding: 0 16px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab {
+    flex: 1; padding: 10px; border: 0; border-radius: 10px; cursor: pointer;
+    background: rgba(255,255,255,.75); color: var(--text); font-weight: 600; font-size: .95rem;
+  }
+  .tab.active { background: var(--card); box-shadow: 0 2px 8px rgba(16,24,40,.08); color: var(--primary-dark); }
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 24px;
+    box-shadow: 0 4px 16px rgba(16,24,40,.06);
+  }
+  .steps { display: flex; gap: 8px; margin-bottom: 20px; font-size: .9rem; }
+  .step { flex: 1; padding: 8px 10px; border-radius: 8px; background: var(--bg); color: var(--muted); text-align: center; }
+  .step.active { background: var(--primary); color: #fff; font-weight: 600; }
+  .step.done { background: var(--ok-bg); color: var(--ok); }
+  h2 { margin: 0 0 16px; font-size: 1.25rem; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  input[type=text], input[type=email], input[type=password] {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px;
+    font-size: 1rem; background: #fff; color: var(--text);
+  }
+  input:focus { outline: 2px solid rgba(242,111,33,.35); border-color: var(--primary); }
+  .hint { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+  .btn {
+    display: inline-block; padding: 11px 18px; border: 0; border-radius: 8px; cursor: pointer;
+    font-size: 1rem; font-weight: 600; background: var(--primary); color: #fff;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn:disabled { background: #c9ced8; cursor: not-allowed; }
+  .btn.secondary { background: var(--bg); color: var(--text); }
+  .btn.secondary:hover { background: var(--line); }
+  .btn.danger { background: var(--err); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .alert { padding: 12px 14px; border-radius: 8px; margin: 14px 0 0; font-size: .95rem; }
+  .alert.err { background: var(--err-bg); color: var(--err); }
+  .alert.ok { background: var(--ok-bg); color: var(--ok); }
+  .alert.info { background: var(--info-bg); color: #1f3a8a; }
+  .hidden { display: none !important; }
+
+  .teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .team {
+    position: relative; border: 2px solid var(--line); border-radius: var(--radius); padding: 14px;
+    cursor: pointer; background: #fff; transition: border-color .15s, box-shadow .15s;
+  }
+  .team:hover { border-color: #f7b98f; }
+  .team.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(242,111,33,.18); }
+  .team.own { cursor: not-allowed; opacity: .55; background: #fafbfc; }
+  .team input { position: absolute; opacity: 0; pointer-events: none; }
+  .team .block { font-size: .8rem; color: var(--muted); }
+  .team .name { font-size: 1.1rem; font-weight: 700; margin: 2px 0 8px; }
+  .team ul { margin: 0; padding-left: 18px; font-size: .88rem; color: #475467; }
+  .badge {
+    display: inline-block; font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--err-bg); color: var(--err); margin-left: 6px; vertical-align: middle;
+  }
+  .badge.cur { background: var(--ok-bg); color: var(--ok); }
+
+  .who { background: var(--bg); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: .95rem; }
+
+  .result-row { margin: 12px 0; }
+  .result-head { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px; gap: 8px; }
+  .bar { height: 14px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--primary); border-radius: 999px; transition: width .3s; }
+  .result-row.top .bar > div { background: var(--ok); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.5rem; }
+  .stat span { font-size: .85rem; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; margin: 0 0 30px; padding: 0 16px; }
+
+  @media (max-width: 560px) {
+    .card { padding: 18px; }
+    .stats { grid-template-columns: 1fr; }
+    .steps { font-size: .8rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Bình chọn team xuất sắc</h1>
+  <p>AI Thực Chiến · Mỗi MSSV được vote 1 lần (có thể sửa vote)</p>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab active" data-tab="vote">Bình chọn</button>
+    <button class="tab" data-tab="result">Kết quả</button>
+  </div>
+
+  <!-- ============ TAB VOTE ============ -->
+  <section id="tab-vote" class="card">
+    <div class="steps">
+      <div class="step active" id="st1">1. Thông tin</div>
+      <div class="step" id="st2">2. Chọn team</div>
+      <div class="step" id="st3">3. Hoàn tất</div>
+    </div>
+
+    <!-- Bước 1 -->
+    <form id="step1" novalidate>
+      <h2>Nhập thông tin sinh viên</h2>
+      <label for="fullName">Họ và tên</label>
+      <input type="text" id="fullName" autocomplete="name" placeholder="VD: Nguyễn Văn A">
+
+      <label for="studentId">MSSV</label>
+      <input type="text" id="studentId" autocomplete="off" placeholder="VD: SE200000">
+      <div class="hint">Chỉ sinh viên có tên trong danh sách đăng ký nhóm mới được bình chọn.</div>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" autocomplete="email" placeholder="VD: anvse200000@fpt.edu.vn">
+      <div class="hint">Nếu bạn đã vote, hãy dùng đúng email lần trước để sửa vote.</div>
+
+      <div id="err1" class="alert err hidden"></div>
+      <div class="actions">
+        <button type="submit" class="btn">Tiếp tục</button>
+      </div>
+    </form>
+
+    <!-- Bước 2 -->
+    <form id="step2" class="hidden" novalidate>
+      <h2>Chọn team làm tốt nhất</h2>
+      <div class="who" id="whoBox"></div>
+      <div id="teamList" class="teams"></div>
+      <div id="err2" class="alert err hidden"></div>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="back1">Quay lại</button>
+        <button type="submit" class="btn" id="submitVote">Gửi bình chọn</button>
+      </div>
+    </form>
+
+    <!-- Bước 3 -->
+    <div id="step3" class="hidden">
+      <h2>Cảm ơn bạn đã bình chọn!</h2>
+      <div id="doneMsg" class="alert ok"></div>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="editVote">Sửa vote</button>
+        <button type="button" class="btn" id="newVoter">Người tiếp theo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB RESULT ============ -->
+  <section id="tab-result" class="card hidden">
+    <h2>Kết quả bình chọn</h2>
+    <div class="stats">
+      <div class="stat"><b id="sVoted">0</b><span>Đã vote</span></div>
+      <div class="stat"><b id="sTotal">0</b><span>Người có quyền vote</span></div>
+      <div class="stat"><b id="sRate">0%</b><span>Tỉ lệ tham gia</span></div>
+    </div>
+    <div id="resultList"></div>
+
+    <h2 style="margin-top:28px">Danh sách đã vote</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>MSSV</th><th>Họ tên</th><th>Vote cho</th><th>Số lần sửa</th><th>Cập nhật</th></tr></thead>
+        <tbody id="voterRows"></tbody>
+      </table>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn secondary" id="exportBtn">Xuất file JSON</button>
+      <button type="button" class="btn danger" id="resetBtn">Xoá toàn bộ vote</button>
+    </div>
+    <div id="resetBox" class="alert err hidden">
+      Nhập mã quản trị để xoá toàn bộ dữ liệu vote (không thể hoàn tác):
+      <input type="password" id="adminPin" placeholder="Mã quản trị" style="margin-top:8px">
+      <div class="actions" style="margin-top:10px">
+        <button type="button" class="btn danger" id="resetConfirm">Xác nhận xoá</button>
+        <button type="button" class="btn secondary" id="resetCancel">Huỷ</button>
+      </div>
+    </div>
+    <div id="resultMsg" class="alert hidden"></div>
+  </section>
+</main>
+
+<footer>Dữ liệu lưu trong localStorage của trình duyệt này · Không cần backend</footer>
+
+<script>
+/* =====================================================================
+ * DANH SÁCH NHÓM (lấy từ file NHOM_AI_THUC_CHIEN.xlsx)
+ * Muốn thêm / sửa thành viên thì sửa trực tiếp mảng TEAMS bên dưới.
+ * ===================================================================== */
+const TEAMS = [
+  { id: "anti-antigravity", block: "Nhóm 1", name: "Anti-Antigravity", members: [
+    { id: "CE200178", name: "Huỳnh Khắc Kiệt" },
+    { id: "SE204238", name: "Nguyễn Khắc Thành" },
+    { id: "SE201562", name: "Huỳnh Hữu Phúc" },
+    { id: "SE200026", name: "Nguyễn Hà Cao Kỳ" },
+    { id: "SE220063", name: "Dương Minh Tùng" },
+  ]},
+  { id: "veteran", block: "Nhóm 2", name: "VETERAN", members: [
+    { id: "SE203202", name: "Nguyễn Văn Minh Tâm" },
+    { id: "SE203233", name: "Nguyễn Lê Kỳ Thư" },
+    { id: "SE203350", name: "Nguyễn Ngọc Anh" },
+    { id: "SE203060", name: "Quách Thế Dương" },
+    { id: "",         name: "Ngô Thị Kim Ngân" },   // file chưa có MSSV -> chưa vote được
+  ]},
+  { id: "topdev", block: "Nhóm 3", name: "TopDev", members: [
+    { id: "SE183846", name: "Hồ Quang Thành" },
+    { id: "SE201160", name: "Trần Thiện Nhân" },
+    { id: "SE204055", name: "Nguyễn Hùng Nhân" },
+    { id: "SE194416", name: "Nguyễn Quốc Trọng" },
+    { id: "SS204050", name: "Nguyễn Gia Thắng" },   // giữ nguyên như file (có thể là SE204050)
+  ]},
+  { id: "nugit", block: "Nhóm 4", name: "NuGit", members: [
+    { id: "SE194521", name: "Phạm Văn Đức Duy" },
+    { id: "SE203183", name: "Nguyễn Dương Thiên Ý" },
+    { id: "SE200440", name: "Lương Gia Hưng" },
+    { id: "SE200574", name: "Đỗ Minh An" },
+    { id: "SE193514", name: "Ngô Lê Hải Đăng" },
+  ]},
+  { id: "freefive", block: "Nhóm 4", name: "FreeFive", members: [
+    { id: "SE204117", name: "Lê Gia Huy" },
+    { id: "SE203066", name: "Nguyễn An Khang" },
+    { id: "SE180728", name: "Phạm Trương Long" },
+    { id: "SE220103", name: "Trần Lê Đăng Khoa" },
+  ]},
+  { id: "j7", block: "Nhóm 5", name: "J7", members: [
+    { id: "SE203452", name: "Châu Băng Sơn" },
+    { id: "SE201170", name: "Nguyễn Phạm Xuân Nhi" },
+    { id: "SE200464", name: "Trần Trọng Nhân" },
+    { id: "SE201554", name: "Nguyễn Lương Sơn" },
+    { id: "SE201497", name: "Bùi Nguyễn Thanh Thảo" },
+  ]},
+  { id: "xelancobandap", block: "Nhóm 6", name: "xelancobandap", members: [
+    { id: "SE201697", name: "Nguyễn Duy Hoàng" },
+    { id: "SE203963", name: "Mai Xuân Sinh" },
+    { id: "SE203901", name: "Trần Bùi Đạt Thành" },
+    { id: "SE203805", name: "Lương Văn Thắng" },
+    { id: "SE201977", name: "Lại Hữu Tiến" },
+  ]},
+];
+
+/* Mã quản trị dùng để xoá dữ liệu (đổi trước khi dùng thật). */
+const ADMIN_PIN = "admin123";
+
+/* Có cho phép vote cho chính team mình không? Mặc định: KHÔNG. */
+const ALLOW_SELF_VOTE = false;
+
+const STORAGE_KEY = "webvote_ai_thuc_chien_v1";
+
+/* ---------- Tra cứu nhanh MSSV -> {name, teamId} ---------- */
+const ROSTER = {};
+TEAMS.forEach(t => t.members.forEach(m => {
+  if (m.id) ROSTER[m.id] = { name: m.name, teamId: t.id };
+}));
+const TEAM_BY_ID = Object.fromEntries(TEAMS.map(t => [t.id, t]));
+
+/* ---------- Tiện ích ---------- */
+const $ = sel => document.querySelector(sel);
+
+// Bỏ dấu, viết thường, gộp khoảng trắng -> so khớp tên không phân biệt dấu/hoa thường
+function normalizeName(s) {
+  return String(s || "")
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/đ/g, "d").replace(/Đ/g, "D")
+    .toLowerCase().replace(/\s+/g, " ").trim();
+}
+function normalizeId(s) { return String(s || "").replace(/\s+/g, "").toUpperCase(); }
+function normalizeEmail(s) { return String(s || "").trim().toLowerCase(); }
+function isValidEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s); }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function fmtTime(ts) { return new Date(ts).toLocaleString("vi-VN"); }
+
+/* ---------- localStorage (bọc try/catch vì có trình duyệt chặn) ---------- */
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const db = raw ? JSON.parse(raw) : null;
+    if (db && typeof db.votes === "object") return db;
+  } catch (e) { console.warn("Không đọc được localStorage", e); }
+  return { votes: {} };
+}
+function saveDB(db) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); return true; }
+  catch (e) { console.warn("Không ghi được localStorage", e); return false; }
+}
+
+/* ---------- Trạng thái phiên vote hiện tại ---------- */
+let session = null; // { id, name, email, teamId (team của người vote), existing }
+
+function showStep(n) {
+  ["step1", "step2", "step3"].forEach((id, i) => $("#" + id).classList.toggle("hidden", i !== n - 1));
+  ["st1", "st2", "st3"].forEach((id, i) => {
+    const el = $("#" + id);
+    el.classList.toggle("active", i === n - 1);
+    el.classList.toggle("done", i < n - 1);
+  });
+}
+function showError(el, msg) { el.textContent = msg; el.classList.toggle("hidden", !msg); }
+
+/* ---------- BƯỚC 1: kiểm tra thông tin ---------- */
+$("#step1").addEventListener("submit", e => {
+  e.preventDefault();
+  const err = $("#err1");
+  const name = $("#fullName").value.trim().replace(/\s+/g, " ");
+  const id = normalizeId($("#studentId").value);
+  const email = normalizeEmail($("#email").value);
+
+  if (!name || !id || !email) return showError(err, "Vui lòng nhập đủ Họ và tên, MSSV và Email.");
+  if (!isValidEmail(email)) return showError(err, "Email không hợp lệ.");
+
+  // Chống gian lận 1: MSSV phải có trong danh sách
+  const student = ROSTER[id];
+  if (!student) return showError(err, `MSSV "${id}" không có trong danh sách được phép bình chọn.`);
+
+  // Chống gian lận 2: Họ tên phải khớp với MSSV
+  if (normalizeName(name) !== normalizeName(student.name))
+    return showError(err, "Họ và tên không khớp với MSSV trong danh sách.");
+
+  const db = loadDB();
+  const existing = db.votes[id] || null;
+
+  // Chống gian lận 3: MSSV đã vote thì phải dùng đúng email cũ mới được sửa
+  if (existing && existing.email !== email)
+    return showError(err, "MSSV này đã bình chọn bằng một email khác. Hãy dùng đúng email lần trước để sửa vote.");
+
+  // Chống gian lận 4: một email không được dùng cho nhiều MSSV
+  const emailOwner = Object.keys(db.votes).find(k => k !== id && db.votes[k].email === email);
+  if (emailOwner) return showError(err, "Email này đã được dùng để bình chọn cho một MSSV khác.");
+
+  showError(err, "");
+  session = { id, name: student.name, email, teamId: student.teamId, existing };
+  renderTeams();
+  showStep(2);
+});
+
+/* ---------- BƯỚC 2: chọn team ---------- */
+function renderTeams() {
+  const own = TEAM_BY_ID[session.teamId];
+  const ex = session.existing;
+  $("#whoBox").innerHTML =
+    `<b>${escapeHtml(session.name)}</b> · ${escapeHtml(session.id)} · team <b>${escapeHtml(own.name)}</b>` +
+    (ex ? `<br>Bạn đã vote cho <b>${escapeHtml(TEAM_BY_ID[ex.teamVoted]?.name || "?")}</b> lúc ${fmtTime(ex.updatedAt)}. Chọn lại để sửa vote.` : "");
+
+  $("#teamList").innerHTML = TEAMS.map(t => {
+    const isOwn = !ALLOW_SELF_VOTE && t.id === session.teamId;
+    const isCur = ex && ex.teamVoted === t.id;
+    return `
+      <label class="team ${isOwn ? "own" : ""} ${isCur ? "selected" : ""}" data-team="${t.id}">
+        <input type="radio" name="team" value="${t.id}" ${isOwn ? "disabled" : ""} ${isCur ? "checked" : ""}>
+        <div class="block">${escapeHtml(t.block)}</div>
+        <div class="name">${escapeHtml(t.name)}
+          ${isOwn ? '<span class="badge">Team của bạn</span>' : ""}
+          ${isCur ? '<span class="badge cur">Đang chọn</span>' : ""}
+        </div>
+        <ul>${t.members.map(m => `<li>${escapeHtml(m.name)}</li>`).join("")}</ul>
+      </label>`;
+  }).join("");
+  showError($("#err2"), "");
+  $("#submitVote").textContent = ex ? "Cập nhật vote" : "Gửi bình chọn";
+}
+
+$("#teamList").addEventListener("change", e => {
+  if (e.target.name !== "team") return;
+  showError($("#err2"), "");
+  document.querySelectorAll(".team").forEach(el =>
+    el.classList.toggle("selected", el.dataset.team === e.target.value));
+});
+
+$("#back1").addEventListener("click", () => showStep(1));
+
+$("#step2").addEventListener("submit", e => {
+  e.preventDefault();
+  const picked = document.querySelector('input[name="team"]:checked');
+  if (!picked) return showError($("#err2"), "Vui lòng chọn một team.");
+  const teamVoted = picked.value;
+
+  // Kiểm tra lại phía logic (không chỉ dựa vào nút disabled trên giao diện)
+  if (!TEAM_BY_ID[teamVoted]) return showError($("#err2"), "Team không hợp lệ.");
+  if (!ALLOW_SELF_VOTE && teamVoted === session.teamId)
+    return showError($("#err2"), "Bạn không thể bình chọn cho chính team của mình.");
+
+  const db = loadDB();               // đọc lại để tránh ghi đè dữ liệu cũ
+  const prev = db.votes[session.id];
+  if (prev && prev.email !== session.email)
+    return showError($("#err2"), "MSSV này đã bình chọn bằng email khác.");
+
+  const now = Date.now();
+  db.votes[session.id] = {
+    name: session.name,
+    email: session.email,
+    teamVoted,
+    createdAt: prev ? prev.createdAt : now,
+    updatedAt: now,
+    editCount: prev ? (prev.editCount || 0) + (prev.teamVoted !== teamVoted ? 1 : 0) : 0,
+  };
+  if (!saveDB(db)) return showError($("#err2"), "Trình duyệt không cho lưu dữ liệu (localStorage bị chặn).");
+
+  const changed = prev && prev.teamVoted !== teamVoted;
+  $("#doneMsg").innerHTML = prev
+    ? (changed
+        ? `Đã cập nhật vote của <b>${escapeHtml(session.name)}</b> sang team <b>${escapeHtml(TEAM_BY_ID[teamVoted].name)}</b>.`
+        : `Vote của bạn vẫn giữ nguyên cho team <b>${escapeHtml(TEAM_BY_ID[teamVoted].name)}</b>.`)
+    : `<b>${escapeHtml(session.name)}</b> đã bình chọn cho team <b>${escapeHtml(TEAM_BY_ID[teamVoted].name)}</b>.`;
+  session.existing = db.votes[session.id];
+  showStep(3);
+  renderResults();
+});
+
+/* ---------- BƯỚC 3 ---------- */
+$("#editVote").addEventListener("click", () => { renderTeams(); showStep(2); });
+$("#newVoter").addEventListener("click", () => {
+  session = null;
+  $("#step1").reset();
+  showError($("#err1"), "");
+  showStep(1);
+  $("#fullName").focus();
+});
+
+/* ---------- KẾT QUẢ ---------- */
+function renderResults() {
+  const db = loadDB();
+  const votes = Object.entries(db.votes);
+  const totalEligible = Object.keys(ROSTER).length;
+  const counts = Object.fromEntries(TEAMS.map(t => [t.id, 0]));
+  votes.forEach(([, v]) => { if (v.teamVoted in counts) counts[v.teamVoted]++; });
+
+  $("#sVoted").textContent = votes.length;
+  $("#sTotal").textContent = totalEligible;
+  $("#sRate").textContent = totalEligible ? Math.round(votes.length * 100 / totalEligible) + "%" : "0%";
+
+  const sorted = [...TEAMS].sort((a, b) => counts[b.id] - counts[a.id]);
+  const max = Math.max(1, ...Object.values(counts));
+  const topCount = counts[sorted[0].id];
+  $("#resultList").innerHTML = sorted.map(t => {
+    const c = counts[t.id];
+    const pct = votes.length ? Math.round(c * 100 / votes.length) : 0;
+    return `
+      <div class="result-row ${c > 0 && c === topCount ? "top" : ""}">
+        <div class="result-head">
+          <span>${escapeHtml(t.name)} <small style="color:var(--muted);font-weight:400">${escapeHtml(t.block)}</small></span>
+          <span>${c} vote · ${pct}%</span>
+        </div>
+        <div class="bar"><div style="width:${c * 100 / max}%"></div></div>
+      </div>`;
+  }).join("");
+
+  $("#voterRows").innerHTML = votes.length
+    ? votes.sort((a, b) => b[1].updatedAt - a[1].updatedAt).map(([id, v]) => `
+        <tr>
+          <td>${escapeHtml(id)}</td>
+          <td>${escapeHtml(v.name)}</td>
+          <td>${escapeHtml(TEAM_BY_ID[v.teamVoted]?.name || "?")}</td>
+          <td>${v.editCount || 0}</td>
+          <td>${fmtTime(v.updatedAt)}</td>
+        </tr>`).join("")
+    : `<tr><td colspan="5" style="color:var(--muted)">Chưa có ai bình chọn.</td></tr>`;
+}
+
+function showResultMsg(msg, type) {
+  const el = $("#resultMsg");
+  el.className = "alert " + (type || "ok");
+  el.textContent = msg;
+  el.classList.toggle("hidden", !msg);
+}
+
+$("#exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(loadDB(), null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ket-qua-vote.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+$("#resetBtn").addEventListener("click", () => {
+  $("#resetBox").classList.remove("hidden");
+  $("#adminPin").value = "";
+  $("#adminPin").focus();
+  showResultMsg("");
+});
+$("#resetCancel").addEventListener("click", () => $("#resetBox").classList.add("hidden"));
+$("#resetConfirm").addEventListener("click", () => {
+  if ($("#adminPin").value !== ADMIN_PIN) return showResultMsg("Sai mã quản trị.", "err");
+  saveDB({ votes: {} });
+  $("#resetBox").classList.add("hidden");
+  showResultMsg("Đã xoá toàn bộ dữ liệu vote.", "ok");
+  renderResults();
+});
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === btn));
+  $("#tab-vote").classList.toggle("hidden", btn.dataset.tab !== "vote");
+  $("#tab-result").classList.toggle("hidden", btn.dataset.tab !== "result");
+  if (btn.dataset.tab === "result") renderResults();
+}));
+
+// Đồng bộ khi có tab khác cùng trình duyệt ghi dữ liệu
+window.addEventListener("storage", e => { if (e.key === STORAGE_KEY) renderResults(); });
+
+renderResults();
+</script>
+</body>
+</html>
