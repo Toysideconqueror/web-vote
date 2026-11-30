@@ -7,14 +7,14 @@ Mở `index.html` bằng trình duyệt (double-click là chạy).
 
 1. Nhập **Họ và tên**, **MSSV**, **Email**.
 2. Chọn 1 team (mỗi team 4–5 thành viên, lấy từ file `NHOM_AI_THUC_CHIEN.xlsx`).
-3. Gửi vote. Tab **Kết quả** hiển thị số vote của từng team và danh sách người đã vote.
+3. Gửi vote. Sau khi vote chỉ có nút **Sửa vote** (không có "Người tiếp theo"). Tab **Kết quả** hiển thị số vote của từng team và danh sách người đã vote.
 
 ## Cơ chế chống gian lận
 | # | Quy tắc |
 |---|---------|
 | 1 | MSSV phải có trong danh sách nhóm (mảng `TEAMS` trong file). |
 | 2 | Họ tên phải khớp với MSSV (không phân biệt hoa thường, có dấu hay không dấu). |
-| 3 | Mỗi MSSV chỉ có **1 phiếu**; vote lại = **sửa vote**, không tạo phiếu mới. |
+| 3 | Mỗi MSSV chỉ có **1 phiếu**; vote lại = **sửa vote** (có hộp xác nhận "Bạn đã vote, có muốn sửa không?"), không tạo phiếu mới. |
 | 4 | Muốn sửa vote phải nhập đúng email đã dùng lần đầu. |
 | 5 | Một email không được dùng cho nhiều MSSV. |
 | 6 | Không được vote cho chính team mình (đổi `ALLOW_SELF_VOTE = true` nếu muốn cho phép). |

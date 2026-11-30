@@ -108,6 +108,15 @@
   th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
   th { color: var(--muted); font-weight: 600; }
   .table-wrap { overflow-x: auto; margin-top: 10px; }
+  .modal {
+    position: fixed; inset: 0; background: rgba(16,24,40,.5); z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-box {
+    background: var(--card); border-radius: var(--radius); padding: 24px; max-width: 440px; width: 100%;
+    box-shadow: 0 12px 32px rgba(16,24,40,.25);
+  }
+  .modal-box p { margin: 0; }
   footer { text-align: center; color: var(--muted); font-size: .8rem; margin: 0 0 30px; padding: 0 16px; }
 
   @media (max-width: 560px) {
@@ -175,8 +184,7 @@
       <h2>Cảm ơn bạn đã bình chọn!</h2>
       <div id="doneMsg" class="alert ok"></div>
       <div class="actions">
-        <button type="button" class="btn secondary" id="editVote">Sửa vote</button>
-        <button type="button" class="btn" id="newVoter">Người tiếp theo</button>
+        <button type="button" class="btn" id="editVote">Sửa vote</button>
       </div>
     </div>
   </section>
@@ -214,6 +222,18 @@
     <div id="resultMsg" class="alert hidden"></div>
   </section>
 </main>
+
+<!-- Hộp xác nhận sửa vote -->
+<div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-box">
+    <h2 id="confirmTitle">Bạn đã bình chọn rồi</h2>
+    <p id="confirmText"></p>
+    <div class="actions">
+      <button type="button" class="btn secondary" id="confirmNo">Không, giữ vote cũ</button>
+      <button type="button" class="btn" id="confirmYes">Có, sửa vote</button>
+    </div>
+  </div>
+</div>
 
 <footer>Dữ liệu lưu trong localStorage của trình duyệt này · Không cần backend</footer>
 
@@ -420,6 +440,14 @@ $("#step2").addEventListener("submit", e => {
   if (prev && prev.email !== session.email)
     return showError($("#err2"), "MSSV này đã bình chọn bằng email khác.");
 
+  // MSSV đã vote rồi -> hỏi xác nhận trước khi sửa vote
+  if (prev) return openConfirm(prev.teamVoted, teamVoted);
+  commitVote(teamVoted);
+});
+
+function commitVote(teamVoted) {
+  const db = loadDB();
+  const prev = db.votes[session.id];
   const now = Date.now();
   db.votes[session.id] = {
     name: session.name,
@@ -440,17 +468,32 @@ $("#step2").addEventListener("submit", e => {
   session.existing = db.votes[session.id];
   showStep(3);
   renderResults();
+}
+
+/* ---------- Hộp xác nhận sửa vote ---------- */
+let pendingTeam = null;
+function openConfirm(oldTeam, newTeam) {
+  pendingTeam = newTeam;
+  const oldName = escapeHtml(TEAM_BY_ID[oldTeam]?.name || "?");
+  const newName = escapeHtml(TEAM_BY_ID[newTeam].name);
+  $("#confirmText").innerHTML = oldTeam === newTeam
+    ? `MSSV <b>${escapeHtml(session.id)}</b> đã vote cho team <b>${oldName}</b>. Bạn có muốn gửi lại vote cho team này không?`
+    : `MSSV <b>${escapeHtml(session.id)}</b> đã vote cho team <b>${oldName}</b>. Bạn có muốn sửa vote sang team <b>${newName}</b> không?`;
+  $("#confirmModal").classList.remove("hidden");
+  $("#confirmYes").focus();
+}
+function closeConfirm() { pendingTeam = null; $("#confirmModal").classList.add("hidden"); }
+$("#confirmYes").addEventListener("click", () => {
+  const team = pendingTeam;
+  closeConfirm();
+  if (team) commitVote(team);
 });
+$("#confirmNo").addEventListener("click", closeConfirm);
+$("#confirmModal").addEventListener("click", e => { if (e.target.id === "confirmModal") closeConfirm(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && pendingTeam) closeConfirm(); });
 
 /* ---------- BƯỚC 3 ---------- */
 $("#editVote").addEventListener("click", () => { renderTeams(); showStep(2); });
-$("#newVoter").addEventListener("click", () => {
-  session = null;
-  $("#step1").reset();
-  showError($("#err1"), "");
-  showStep(1);
-  $("#fullName").focus();
-});
 
 /* ---------- KẾT QUẢ ---------- */
 function renderResults() {
