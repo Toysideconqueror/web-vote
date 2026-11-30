@@ -5,218 +5,333 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vote Team - AI Thực Chiến</title>
 <style>
+  /* =================================================================
+   * LIQUID GLASS + RAINBOW (7 màu: đỏ, cam, vàng, lục, lam, chàm, tím)
+   * ================================================================= */
   :root {
-    --bg: #f4f6fb;
-    --card: #ffffff;
-    --text: #1d2433;
-    --muted: #667085;
-    --line: #e3e7ef;
-    --primary: #f26f21;      /* cam FPT */
-    --primary-dark: #d65a10;
-    --ok: #1a7f4b;
-    --ok-bg: #e7f6ee;
-    --err: #b42318;
-    --err-bg: #fdecea;
-    --info-bg: #eef4ff;
-    --radius: 12px;
+    --red:    #ff3b5c;
+    --orange: #ff8a1f;
+    --yellow: #ffd60a;
+    --green:  #2ed573;
+    --blue:   #1e90ff;
+    --indigo: #4b3cff;
+    --violet: #b14bff;
+    --rainbow: linear-gradient(90deg, var(--red), var(--orange), var(--yellow), var(--green), var(--blue), var(--indigo), var(--violet));
+    --rainbow-diag: linear-gradient(135deg, var(--red), var(--orange), var(--yellow), var(--green), var(--blue), var(--indigo), var(--violet));
+    /* Bản đậm hơn cho chữ / nút có chữ trắng, để đủ tương phản */
+    --rainbow-deep: linear-gradient(135deg, #e11d48, #ea580c, #ca8a04, #16a34a, #2563eb, #4338ca, #9333ea);
+    --rainbow-deep-h: linear-gradient(90deg, #e11d48, #ea580c, #ca8a04, #16a34a, #2563eb, #4338ca, #9333ea, #e11d48);
+
+    --text: #14142b;
+    --muted: #4a4a68;
+    --glass: rgba(255, 255, 255, 0.42);
+    --glass-strong: rgba(255, 255, 255, 0.62);
+    --glass-border: rgba(255, 255, 255, 0.7);
+    --glass-shadow: 0 8px 32px rgba(31, 22, 80, 0.18);
+    --inner-light: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+    --ok: #0d7a45;
+    --ok-bg: rgba(46, 213, 115, 0.22);
+    --err: #b0122f;
+    --err-bg: rgba(255, 59, 92, 0.18);
+    --info-bg: rgba(30, 144, 255, 0.16);
+    --radius: 22px;
+    --radius-sm: 14px;
   }
   * { box-sizing: border-box; }
+  html { min-height: 100%; }
   body {
     margin: 0;
+    min-height: 100vh;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background: var(--bg);
     color: var(--text);
     line-height: 1.5;
+    background: #f1ecff;
+    overflow-x: hidden;
   }
-  header {
-    background: linear-gradient(135deg, #f26f21, #f7a21b);
-    color: #fff;
-    padding: 28px 16px 64px;
-    text-align: center;
+
+  /* ---------- Nền cầu vồng chuyển động ---------- */
+  .bg {
+    position: fixed; inset: 0; z-index: -2; overflow: hidden;
+    background: linear-gradient(120deg, #ffd3dc, #ffe2c4, #fff3b8, #d0f7dd, #cfe6ff, #d9d4ff, #f0d6ff);
+    background-size: 300% 300%;
+    animation: bgShift 18s ease-in-out infinite;
   }
-  header h1 { margin: 0 0 4px; font-size: 1.6rem; }
-  header p { margin: 0; opacity: .92; }
-  main { max-width: 860px; margin: -44px auto 40px; padding: 0 16px; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .blob {
+    position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55;
+    animation: float 20s ease-in-out infinite;
+  }
+  .blob.b1 { width: 380px; height: 380px; background: var(--red);    top: -80px;  left: -60px; }
+  .blob.b2 { width: 320px; height: 320px; background: var(--yellow); top: 30%;    right: -80px; animation-delay: -4s; }
+  .blob.b3 { width: 360px; height: 360px; background: var(--green);  bottom: -120px; left: 20%; animation-delay: -8s; }
+  .blob.b4 { width: 300px; height: 300px; background: var(--blue);   top: 45%;    left: -100px; animation-delay: -12s; }
+  .blob.b5 { width: 340px; height: 340px; background: var(--violet); top: -60px;  right: 15%;  animation-delay: -16s; }
+  @keyframes bgShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  @keyframes float {
+    0%,100% { transform: translate(0, 0) scale(1); }
+    33%     { transform: translate(40px, -30px) scale(1.08); }
+    66%     { transform: translate(-30px, 30px) scale(.94); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg, .blob, .rainbow-text { animation: none !important; }
+  }
+
+  /* ---------- Hiệu ứng kính ---------- */
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--inner-light);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+  }
+
+  /* ---------- Header ---------- */
+  header { max-width: 900px; margin: 0 auto; padding: 28px 16px 18px; text-align: center; position: relative; }
+  .rainbow-text {
+    background: var(--rainbow-deep-h); background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shine 6s linear infinite;
+  }
+  @keyframes shine { to { background-position: 200% center; } }
+  header h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; letter-spacing: -.02em; }
+  header p { margin: 0; color: var(--muted); font-weight: 500; }
+  .rainbow-line { height: 4px; width: 120px; margin: 14px auto 0; border-radius: 999px; background: var(--rainbow); }
+
+  .lang {
+    position: absolute; top: 16px; right: 16px;
+    display: flex; padding: 4px; border-radius: 999px; gap: 2px;
+  }
+  .lang button {
+    border: 0; background: transparent; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    font-weight: 700; font-size: .85rem; color: var(--muted);
+  }
+  .lang button.active { background: var(--rainbow-deep); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+
+  main { max-width: 900px; margin: 0 auto 32px; padding: 0 16px; }
+
+  .tabs { display: flex; gap: 6px; padding: 6px; border-radius: 999px; margin-bottom: 16px; }
   .tab {
-    flex: 1; padding: 10px; border: 0; border-radius: 10px; cursor: pointer;
-    background: rgba(255,255,255,.75); color: var(--text); font-weight: 600; font-size: .95rem;
+    flex: 1; padding: 10px; border: 0; border-radius: 999px; cursor: pointer;
+    background: transparent; color: var(--muted); font-weight: 700; font-size: .95rem;
   }
-  .tab.active { background: var(--card); box-shadow: 0 2px 8px rgba(16,24,40,.08); color: var(--primary-dark); }
-  .card {
-    background: var(--card); border-radius: var(--radius); padding: 24px;
-    box-shadow: 0 4px 16px rgba(16,24,40,.06);
+  .tab.active { background: var(--glass-strong); color: var(--text); box-shadow: 0 2px 10px rgba(31,22,80,.12), var(--inner-light); }
+
+  .card { border-radius: var(--radius); padding: 26px; }
+
+  .steps { display: flex; gap: 8px; margin-bottom: 22px; font-size: .9rem; }
+  .step {
+    flex: 1; padding: 8px 10px; border-radius: 999px; text-align: center; font-weight: 600;
+    background: rgba(255,255,255,.35); color: var(--muted); border: 1px solid rgba(255,255,255,.6);
   }
-  .steps { display: flex; gap: 8px; margin-bottom: 20px; font-size: .9rem; }
-  .step { flex: 1; padding: 8px 10px; border-radius: 8px; background: var(--bg); color: var(--muted); text-align: center; }
-  .step.active { background: var(--primary); color: #fff; font-weight: 600; }
+  .step.active { background: var(--rainbow-deep); color: #fff; border-color: transparent; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
   .step.done { background: var(--ok-bg); color: var(--ok); }
-  h2 { margin: 0 0 16px; font-size: 1.25rem; }
-  label { display: block; font-weight: 600; margin: 14px 0 6px; }
+
+  h2 { margin: 0 0 16px; font-size: 1.3rem; }
+  label.field { display: block; font-weight: 700; margin: 14px 0 6px; }
   input[type=text], input[type=email], input[type=password] {
-    width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px;
-    font-size: 1rem; background: #fff; color: var(--text);
+    width: 100%; padding: 12px 14px; border-radius: var(--radius-sm); font-size: 1rem; color: var(--text);
+    background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.85);
+    box-shadow: inset 0 2px 6px rgba(31,22,80,.08);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   }
-  input:focus { outline: 2px solid rgba(242,111,33,.35); border-color: var(--primary); }
+  input::placeholder { color: #8a8aa3; }
+  input:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(75,60,255,.22); }
   .hint { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+
   .btn {
-    display: inline-block; padding: 11px 18px; border: 0; border-radius: 8px; cursor: pointer;
-    font-size: 1rem; font-weight: 600; background: var(--primary); color: #fff;
+    position: relative; display: inline-block; padding: 12px 22px; border: 0; border-radius: 999px; cursor: pointer;
+    font-size: 1rem; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.3);
+    background: var(--rainbow-deep); background-size: 160% 160%; background-position: 0% 50%;
+    box-shadow: 0 6px 18px rgba(75,60,255,.28), inset 0 1px 0 rgba(255,255,255,.55);
+    transition: transform .15s, box-shadow .15s, background-position .4s;
   }
-  .btn:hover { background: var(--primary-dark); }
-  .btn:disabled { background: #c9ced8; cursor: not-allowed; }
-  .btn.secondary { background: var(--bg); color: var(--text); }
-  .btn.secondary:hover { background: var(--line); }
-  .btn.danger { background: var(--err); }
-  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
-  .alert { padding: 12px 14px; border-radius: 8px; margin: 14px 0 0; font-size: .95rem; }
+  .btn:hover { transform: translateY(-1px); background-position: 100% 50%; box-shadow: 0 10px 24px rgba(75,60,255,.35), inset 0 1px 0 rgba(255,255,255,.55); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { background: #c9c9d6; box-shadow: none; cursor: not-allowed; }
+  .btn.secondary {
+    background: rgba(255,255,255,.55); color: var(--text); text-shadow: none;
+    border: 1px solid rgba(255,255,255,.9); box-shadow: 0 4px 12px rgba(31,22,80,.1), var(--inner-light);
+  }
+  .btn.danger { background: linear-gradient(135deg, var(--red), #c3002f); box-shadow: 0 6px 18px rgba(255,59,92,.3); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+
+  .alert { padding: 12px 16px; border-radius: var(--radius-sm); margin: 14px 0 0; font-size: .95rem; border: 1px solid rgba(255,255,255,.6); }
   .alert.err { background: var(--err-bg); color: var(--err); }
   .alert.ok { background: var(--ok-bg); color: var(--ok); }
-  .alert.info { background: var(--info-bg); color: #1f3a8a; }
+  .alert.info { background: var(--info-bg); color: #123a8a; }
   .hidden { display: none !important; }
 
-  .teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  /* ---------- Thẻ team ---------- */
+  .teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
   .team {
-    position: relative; border: 2px solid var(--line); border-radius: var(--radius); padding: 14px;
-    cursor: pointer; background: #fff; transition: border-color .15s, box-shadow .15s;
+    position: relative; border-radius: var(--radius-sm); padding: 16px; cursor: pointer;
+    background: rgba(255,255,255,.45); border: 1px solid rgba(255,255,255,.8);
+    box-shadow: 0 4px 16px rgba(31,22,80,.08), var(--inner-light);
+    transition: transform .15s, box-shadow .15s, background .15s;
   }
-  .team:hover { border-color: #f7b98f; }
-  .team.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(242,111,33,.18); }
-  .team.own { cursor: not-allowed; opacity: .55; background: #fafbfc; }
+  .team:hover { transform: translateY(-2px); background: rgba(255,255,255,.6); box-shadow: 0 10px 26px rgba(31,22,80,.14), var(--inner-light); }
+  .team::before { /* viền cầu vồng khi được chọn */
+    content: ""; position: absolute; inset: -2px; border-radius: calc(var(--radius-sm) + 2px); padding: 2px;
+    background: var(--rainbow-diag); opacity: 0; transition: opacity .2s; pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  .team.selected { background: rgba(255,255,255,.7); box-shadow: 0 10px 28px rgba(75,60,255,.22), var(--inner-light); }
+  .team.selected::before { opacity: 1; }
+  .team.own { cursor: not-allowed; opacity: .5; transform: none; }
   .team input { position: absolute; opacity: 0; pointer-events: none; }
-  .team .block { font-size: .8rem; color: var(--muted); }
-  .team .name { font-size: 1.1rem; font-weight: 700; margin: 2px 0 8px; }
-  .team ul { margin: 0; padding-left: 18px; font-size: .88rem; color: #475467; }
+  .team .block { font-size: .8rem; color: var(--muted); font-weight: 600; }
+  .team .name { font-size: 1.12rem; font-weight: 800; margin: 2px 0 8px; }
+  .team ul { margin: 0; padding-left: 18px; font-size: .88rem; color: #3b3b58; }
   .badge {
-    display: inline-block; font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    display: inline-block; font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px;
     background: var(--err-bg); color: var(--err); margin-left: 6px; vertical-align: middle;
   }
   .badge.cur { background: var(--ok-bg); color: var(--ok); }
 
-  .who { background: var(--bg); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: .95rem; }
+  .who { background: rgba(255,255,255,.45); border: 1px solid rgba(255,255,255,.75); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 16px; font-size: .95rem; }
 
-  .result-row { margin: 12px 0; }
-  .result-head { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px; gap: 8px; }
-  .bar { height: 14px; background: var(--bg); border-radius: 999px; overflow: hidden; }
-  .bar > div { height: 100%; background: var(--primary); border-radius: 999px; transition: width .3s; }
-  .result-row.top .bar > div { background: var(--ok); }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
-  .stat { background: var(--bg); border-radius: 10px; padding: 12px; text-align: center; }
-  .stat b { display: block; font-size: 1.5rem; }
+  /* ---------- Kết quả ---------- */
+  .result-row { margin: 14px 0; }
+  .result-head { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; gap: 8px; }
+  .bar { height: 14px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.8); border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--rainbow); border-radius: 999px; transition: width .4s; }
+  .result-row.top .result-head span:first-child::before { content: "🏆 "; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat { background: rgba(255,255,255,.45); border: 1px solid rgba(255,255,255,.8); border-radius: var(--radius-sm); padding: 14px; text-align: center; box-shadow: var(--inner-light); }
+  .stat b { display: block; font-size: 1.7rem; }
   .stat span { font-size: .85rem; color: var(--muted); }
   table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
-  th { color: var(--muted); font-weight: 600; }
-  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,.7); }
+  th { color: var(--muted); font-weight: 700; }
+  .table-wrap { overflow-x: auto; margin-top: 10px; border-radius: var(--radius-sm); background: rgba(255,255,255,.3); }
+
+  /* ---------- Modal ---------- */
   .modal {
-    position: fixed; inset: 0; background: rgba(16,24,40,.5); z-index: 50;
-    display: flex; align-items: center; justify-content: center; padding: 16px;
+    position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(20,20,43,.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   }
-  .modal-box {
-    background: var(--card); border-radius: var(--radius); padding: 24px; max-width: 440px; width: 100%;
-    box-shadow: 0 12px 32px rgba(16,24,40,.25);
-  }
+  .modal-box { border-radius: var(--radius); padding: 26px; max-width: 460px; width: 100%; background: var(--glass-strong); }
   .modal-box p { margin: 0; }
-  footer { text-align: center; color: var(--muted); font-size: .8rem; margin: 0 0 30px; padding: 0 16px; }
+
+
+  /* Trình duyệt không hỗ trợ backdrop-filter: tăng độ đục để chữ vẫn dễ đọc */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: rgba(255,255,255,.85); }
+  }
 
   @media (max-width: 560px) {
+    header { padding-top: 60px; }
     .card { padding: 18px; }
     .stats { grid-template-columns: 1fr; }
-    .steps { font-size: .8rem; }
+    .steps { font-size: .78rem; gap: 6px; }
+    .step { padding: 7px 6px; }
   }
 </style>
 </head>
 <body>
 
+<div class="bg" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="blob b4"></div><div class="blob b5"></div>
+</div>
+
 <header>
-  <h1>Bình chọn team xuất sắc</h1>
-  <p>AI Thực Chiến · Mỗi MSSV được vote 1 lần (có thể sửa vote)</p>
+  <div class="lang glass" role="group" aria-label="Language">
+    <button type="button" data-lang="vi">VI</button>
+    <button type="button" data-lang="en">EN</button>
+  </div>
+  <h1 class="rainbow-text" data-i18n="title"></h1>
+  <p data-i18n="subtitle"></p>
+  <div class="rainbow-line"></div>
 </header>
 
 <main>
-  <div class="tabs">
-    <button class="tab active" data-tab="vote">Bình chọn</button>
-    <button class="tab" data-tab="result">Kết quả</button>
+  <div class="tabs glass">
+    <button class="tab active" data-tab="vote" data-i18n="tabVote"></button>
+    <button class="tab" data-tab="result" data-i18n="tabResult"></button>
   </div>
 
   <!-- ============ TAB VOTE ============ -->
-  <section id="tab-vote" class="card">
+  <section id="tab-vote" class="card glass">
     <div class="steps">
-      <div class="step active" id="st1">1. Thông tin</div>
-      <div class="step" id="st2">2. Chọn team</div>
-      <div class="step" id="st3">3. Hoàn tất</div>
+      <div class="step active" id="st1" data-i18n="step1"></div>
+      <div class="step" id="st2" data-i18n="step2"></div>
+      <div class="step" id="st3" data-i18n="step3"></div>
     </div>
 
     <!-- Bước 1 -->
     <form id="step1" novalidate>
-      <h2>Nhập thông tin sinh viên</h2>
-      <label for="fullName">Họ và tên</label>
-      <input type="text" id="fullName" autocomplete="name" placeholder="VD: Nguyễn Văn A">
+      <h2 data-i18n="s1Title"></h2>
+      <label class="field" for="fullName" data-i18n="fullName"></label>
+      <input type="text" id="fullName" autocomplete="name" data-i18n-ph="fullNamePh">
 
-      <label for="studentId">MSSV</label>
-      <input type="text" id="studentId" autocomplete="off" placeholder="VD: SE200000">
-      <div class="hint">Chỉ sinh viên có tên trong danh sách đăng ký nhóm mới được bình chọn.</div>
+      <label class="field" for="studentId" data-i18n="studentId"></label>
+      <input type="text" id="studentId" autocomplete="off" data-i18n-ph="studentIdPh">
+      <div class="hint" data-i18n="studentIdHint"></div>
 
-      <label for="email">Email</label>
-      <input type="email" id="email" autocomplete="email" placeholder="VD: anvse200000@fpt.edu.vn">
-      <div class="hint">Nếu bạn đã vote, hãy dùng đúng email lần trước để sửa vote.</div>
+      <label class="field" for="email" data-i18n="email"></label>
+      <input type="email" id="email" autocomplete="email" data-i18n-ph="emailPh">
+      <div class="hint" data-i18n="emailHint"></div>
 
       <div id="err1" class="alert err hidden"></div>
       <div class="actions">
-        <button type="submit" class="btn">Tiếp tục</button>
+        <button type="submit" class="btn" data-i18n="continue"></button>
       </div>
     </form>
 
     <!-- Bước 2 -->
     <form id="step2" class="hidden" novalidate>
-      <h2>Chọn team làm tốt nhất</h2>
+      <h2 data-i18n="s2Title"></h2>
       <div class="who" id="whoBox"></div>
       <div id="teamList" class="teams"></div>
       <div id="err2" class="alert err hidden"></div>
       <div class="actions">
-        <button type="button" class="btn secondary" id="back1">Quay lại</button>
-        <button type="submit" class="btn" id="submitVote">Gửi bình chọn</button>
+        <button type="button" class="btn secondary" id="back1" data-i18n="back"></button>
+        <button type="submit" class="btn" id="submitVote"></button>
       </div>
     </form>
 
     <!-- Bước 3 -->
     <div id="step3" class="hidden">
-      <h2>Cảm ơn bạn đã bình chọn!</h2>
+      <h2 data-i18n="s3Title"></h2>
       <div id="doneMsg" class="alert ok"></div>
       <div class="actions">
-        <button type="button" class="btn" id="editVote">Sửa vote</button>
+        <button type="button" class="btn" id="editVote" data-i18n="editVote"></button>
       </div>
     </div>
   </section>
 
   <!-- ============ TAB RESULT ============ -->
-  <section id="tab-result" class="card hidden">
-    <h2>Kết quả bình chọn</h2>
+  <section id="tab-result" class="card glass hidden">
+    <h2 data-i18n="resultTitle"></h2>
     <div class="stats">
-      <div class="stat"><b id="sVoted">0</b><span>Đã vote</span></div>
-      <div class="stat"><b id="sTotal">0</b><span>Người có quyền vote</span></div>
-      <div class="stat"><b id="sRate">0%</b><span>Tỉ lệ tham gia</span></div>
+      <div class="stat"><b id="sVoted">0</b><span data-i18n="statVoted"></span></div>
+      <div class="stat"><b id="sTotal">0</b><span data-i18n="statEligible"></span></div>
+      <div class="stat"><b id="sRate">0%</b><span data-i18n="statRate"></span></div>
     </div>
     <div id="resultList"></div>
 
-    <h2 style="margin-top:28px">Danh sách đã vote</h2>
+    <h2 style="margin-top:28px" data-i18n="voterListTitle"></h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>MSSV</th><th>Họ tên</th><th>Vote cho</th><th>Số lần sửa</th><th>Cập nhật</th></tr></thead>
+        <thead><tr>
+          <th data-i18n="colId"></th><th data-i18n="colName"></th><th data-i18n="colVotedFor"></th>
+          <th data-i18n="colEdits"></th><th data-i18n="colUpdated"></th>
+        </tr></thead>
         <tbody id="voterRows"></tbody>
       </table>
     </div>
 
     <div class="actions">
-      <button type="button" class="btn secondary" id="exportBtn">Xuất file JSON</button>
-      <button type="button" class="btn danger" id="resetBtn">Xoá toàn bộ vote</button>
+      <button type="button" class="btn secondary" id="exportBtn" data-i18n="exportJson"></button>
+      <button type="button" class="btn danger" id="resetBtn" data-i18n="resetAll"></button>
     </div>
     <div id="resetBox" class="alert err hidden">
-      Nhập mã quản trị để xoá toàn bộ dữ liệu vote (không thể hoàn tác):
-      <input type="password" id="adminPin" placeholder="Mã quản trị" style="margin-top:8px">
+      <span data-i18n="resetPrompt"></span>
+      <input type="password" id="adminPin" data-i18n-ph="adminPinPh" style="margin-top:8px">
       <div class="actions" style="margin-top:10px">
-        <button type="button" class="btn danger" id="resetConfirm">Xác nhận xoá</button>
-        <button type="button" class="btn secondary" id="resetCancel">Huỷ</button>
+        <button type="button" class="btn danger" id="resetConfirm" data-i18n="resetConfirm"></button>
+        <button type="button" class="btn secondary" id="resetCancel" data-i18n="cancel"></button>
       </div>
     </div>
     <div id="resultMsg" class="alert hidden"></div>
@@ -225,17 +340,15 @@
 
 <!-- Hộp xác nhận sửa vote -->
 <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-  <div class="modal-box">
-    <h2 id="confirmTitle">Bạn đã bình chọn rồi</h2>
+  <div class="modal-box glass">
+    <h2 id="confirmTitle" data-i18n="confirmTitle"></h2>
     <p id="confirmText"></p>
     <div class="actions">
-      <button type="button" class="btn secondary" id="confirmNo">Không, giữ vote cũ</button>
-      <button type="button" class="btn" id="confirmYes">Có, sửa vote</button>
+      <button type="button" class="btn secondary" id="confirmNo" data-i18n="confirmNo"></button>
+      <button type="button" class="btn" id="confirmYes" data-i18n="confirmYes"></button>
     </div>
   </div>
 </div>
-
-<footer>Dữ liệu lưu trong localStorage của trình duyệt này · Không cần backend</footer>
 
 <script>
 /* =====================================================================
@@ -300,31 +413,136 @@ const ADMIN_PIN = "admin123";
 const ALLOW_SELF_VOTE = false;
 
 const STORAGE_KEY = "webvote_ai_thuc_chien_v1";
+const LANG_KEY = "webvote_lang";
+
+/* =====================================================================
+ * ĐA NGÔN NGỮ (VI / EN)
+ * Thêm câu mới: thêm cùng một key vào cả `vi` và `en`.
+ * {x} trong câu sẽ được thay bằng tham số tương ứng.
+ * ===================================================================== */
+const I18N = {
+  vi: {
+    title: "Bình chọn team xuất sắc",
+    subtitle: "AI Thực Chiến · Mỗi MSSV được vote 1 lần (có thể sửa vote)",
+    tabVote: "Bình chọn", tabResult: "Kết quả",
+    step1: "1. Thông tin", step2: "2. Chọn team", step3: "3. Hoàn tất",
+    s1Title: "Nhập thông tin sinh viên",
+    fullName: "Họ và tên", fullNamePh: "VD: Nguyễn Văn A",
+    studentId: "MSSV", studentIdPh: "VD: SE200000",
+    studentIdHint: "Chỉ sinh viên có tên trong danh sách đăng ký nhóm mới được bình chọn.",
+    email: "Email", emailPh: "VD: anvse200000@fpt.edu.vn",
+    emailHint: "Nếu bạn đã vote, hãy dùng đúng email lần trước để sửa vote.",
+    continue: "Tiếp tục",
+    s2Title: "Chọn team làm tốt nhất",
+    back: "Quay lại", submitNew: "Gửi bình chọn", submitEdit: "Cập nhật vote",
+    s3Title: "Cảm ơn bạn đã bình chọn!",
+    editVote: "Sửa vote",
+    whoLine: "<b>{name}</b> · {id} · team <b>{team}</b>",
+    whoVoted: "Bạn đã vote cho <b>{team}</b> lúc {time}. Chọn lại để sửa vote.",
+    badgeOwn: "Team của bạn", badgeCur: "Đang chọn",
+    resultTitle: "Kết quả bình chọn",
+    statVoted: "Đã vote", statEligible: "Người có quyền vote", statRate: "Tỉ lệ tham gia",
+    voteCount: "{n} vote · {pct}%",
+    voterListTitle: "Danh sách đã vote",
+    colId: "MSSV", colName: "Họ tên", colVotedFor: "Vote cho", colEdits: "Số lần sửa", colUpdated: "Cập nhật",
+    noVotes: "Chưa có ai bình chọn.",
+    exportJson: "Xuất file JSON", resetAll: "Xoá toàn bộ vote",
+    resetPrompt: "Nhập mã quản trị để xoá toàn bộ dữ liệu vote (không thể hoàn tác):",
+    adminPinPh: "Mã quản trị", resetConfirm: "Xác nhận xoá", cancel: "Huỷ",
+    wrongPin: "Sai mã quản trị.", resetDone: "Đã xoá toàn bộ dữ liệu vote.",
+    confirmTitle: "Bạn đã bình chọn rồi",
+    confirmChange: "MSSV <b>{id}</b> đã vote cho team <b>{old}</b>. Bạn có muốn sửa vote sang team <b>{new}</b> không?",
+    confirmSame: "MSSV <b>{id}</b> đã vote cho team <b>{old}</b>. Bạn có muốn gửi lại vote cho team này không?",
+    confirmNo: "Không, giữ vote cũ", confirmYes: "Có, sửa vote",
+    doneNew: "<b>{name}</b> đã bình chọn cho team <b>{team}</b>.",
+    doneChanged: "Đã cập nhật vote của <b>{name}</b> sang team <b>{team}</b>.",
+    doneSame: "Vote của bạn vẫn giữ nguyên cho team <b>{team}</b>.",
+    errRequired: "Vui lòng nhập đủ Họ và tên, MSSV và Email.",
+    errEmail: "Email không hợp lệ.",
+    errNotInList: "MSSV \"{id}\" không có trong danh sách được phép bình chọn.",
+    errOtherEmail: "MSSV này đã bình chọn bằng một email khác. Hãy dùng đúng email lần trước để sửa vote.",
+    errEmailUsed: "Email này đã được dùng để bình chọn cho một MSSV khác.",
+    errPickTeam: "Vui lòng chọn một team.",
+    errInvalidTeam: "Team không hợp lệ.",
+    errOwnTeam: "Bạn không thể bình chọn cho chính team của mình.",
+    errStorage: "Trình duyệt không cho lưu dữ liệu (localStorage bị chặn).",
+  },
+  en: {
+    title: "Vote for the Best Team",
+    subtitle: "AI Thực Chiến · One vote per student ID (you can change it)",
+    tabVote: "Vote", tabResult: "Results",
+    step1: "1. Your info", step2: "2. Pick a team", step3: "3. Done",
+    s1Title: "Enter your student information",
+    fullName: "Full name", fullNamePh: "e.g. Nguyen Van A",
+    studentId: "Student ID", studentIdPh: "e.g. SE200000",
+    studentIdHint: "Only students listed in the team registration sheet can vote.",
+    email: "Email", emailPh: "e.g. anvse200000@fpt.edu.vn",
+    emailHint: "If you already voted, use the same email to change your vote.",
+    continue: "Continue",
+    s2Title: "Pick the team that did best",
+    back: "Back", submitNew: "Submit vote", submitEdit: "Update vote",
+    s3Title: "Thanks for voting!",
+    editVote: "Change vote",
+    whoLine: "<b>{name}</b> · {id} · team <b>{team}</b>",
+    whoVoted: "You voted for <b>{team}</b> at {time}. Pick again to change your vote.",
+    badgeOwn: "Your team", badgeCur: "Current",
+    resultTitle: "Voting results",
+    statVoted: "Voted", statEligible: "Eligible voters", statRate: "Turnout",
+    voteCount: "{n} votes · {pct}%",
+    voterListTitle: "Who has voted",
+    colId: "Student ID", colName: "Name", colVotedFor: "Voted for", colEdits: "Edits", colUpdated: "Updated",
+    noVotes: "No votes yet.",
+    exportJson: "Export JSON", resetAll: "Delete all votes",
+    resetPrompt: "Enter the admin code to delete all vote data (cannot be undone):",
+    adminPinPh: "Admin code", resetConfirm: "Confirm delete", cancel: "Cancel",
+    wrongPin: "Wrong admin code.", resetDone: "All vote data has been deleted.",
+    confirmTitle: "You have already voted",
+    confirmChange: "Student ID <b>{id}</b> already voted for <b>{old}</b>. Do you want to change your vote to <b>{new}</b>?",
+    confirmSame: "Student ID <b>{id}</b> already voted for <b>{old}</b>. Do you want to submit the same vote again?",
+    confirmNo: "No, keep my vote", confirmYes: "Yes, change vote",
+    doneNew: "<b>{name}</b> voted for <b>{team}</b>.",
+    doneChanged: "<b>{name}</b>'s vote was changed to <b>{team}</b>.",
+    doneSame: "Your vote stays with <b>{team}</b>.",
+    errRequired: "Please fill in your full name, student ID and email.",
+    errEmail: "Invalid email address.",
+    errNotInList: "Student ID \"{id}\" is not on the list of eligible voters.",
+    errOtherEmail: "This student ID already voted with a different email. Use the same email as before to change your vote.",
+    errEmailUsed: "This email has already been used to vote for another student ID.",
+    errPickTeam: "Please pick a team.",
+    errInvalidTeam: "Invalid team.",
+    errOwnTeam: "You cannot vote for your own team.",
+    errStorage: "Your browser does not allow saving data (localStorage is blocked).",
+  },
+};
+
+let lang = "vi";
+try { const saved = localStorage.getItem(LANG_KEY); if (saved && I18N[saved]) lang = saved; } catch (e) {}
+
+// Lấy câu theo ngôn ngữ hiện tại. Tham số chuỗi được escape để tránh chèn HTML.
+function t(key, params) {
+  let s = (I18N[lang] && I18N[lang][key]) ?? I18N.vi[key] ?? key;
+  if (params) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in params ? escapeHtml(params[k]) : m));
+  return s;
+}
 
 /* ---------- Tra cứu nhanh MSSV -> {name, teamId} ---------- */
 const ROSTER = {};
-TEAMS.forEach(t => t.members.forEach(m => {
-  if (m.id) ROSTER[m.id] = { name: m.name, teamId: t.id };
+TEAMS.forEach(tm => tm.members.forEach(m => {
+  if (m.id) ROSTER[m.id] = { name: m.name, teamId: tm.id };
 }));
-const TEAM_BY_ID = Object.fromEntries(TEAMS.map(t => [t.id, t]));
+const TEAM_BY_ID = Object.fromEntries(TEAMS.map(tm => [tm.id, tm]));
 
 /* ---------- Tiện ích ---------- */
 const $ = sel => document.querySelector(sel);
 
-// Bỏ dấu, viết thường, gộp khoảng trắng -> so khớp tên không phân biệt dấu/hoa thường
-function normalizeName(s) {
-  return String(s || "")
-    .normalize("NFD").replace(/[̀-ͯ]/g, "")
-    .replace(/đ/g, "d").replace(/Đ/g, "D")
-    .toLowerCase().replace(/\s+/g, " ").trim();
-}
 function normalizeId(s) { return String(s || "").replace(/\s+/g, "").toUpperCase(); }
 function normalizeEmail(s) { return String(s || "").trim().toLowerCase(); }
 function isValidEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s); }
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
-function fmtTime(ts) { return new Date(ts).toLocaleString("vi-VN"); }
+function fmtTime(ts) { return new Date(ts).toLocaleString(lang === "en" ? "en-GB" : "vi-VN"); }
+function teamName(id) { return TEAM_BY_ID[id]?.name || "?"; }
 
 /* ---------- localStorage (bọc try/catch vì có trình duyệt chặn) ---------- */
 function loadDB() {
@@ -340,6 +558,18 @@ function saveDB(db) {
   catch (e) { console.warn("Không ghi được localStorage", e); return false; }
 }
 
+/* ---------- Thông báo có thể dịch lại khi đổi ngôn ngữ ----------
+ * Lưu key + tham số trên phần tử, để khi bấm VI/EN thì vẽ lại đúng ngôn ngữ. */
+const msgState = new Map();
+function setMsg(el, key, params, type) {
+  if (!key) { msgState.delete(el); el.innerHTML = ""; el.classList.add("hidden"); return; }
+  msgState.set(el, { key, params, type });
+  if (type) el.className = "alert " + type;
+  el.innerHTML = t(key, params);
+  el.classList.remove("hidden");
+}
+function showError(el, key, params) { setMsg(el, key, params); }
+
 /* ---------- Trạng thái phiên vote hiện tại ---------- */
 let session = null; // { id, name, email, teamId (team của người vote), existing }
 
@@ -351,7 +581,6 @@ function showStep(n) {
     el.classList.toggle("done", i < n - 1);
   });
 }
-function showError(el, msg) { el.textContent = msg; el.classList.toggle("hidden", !msg); }
 
 /* ---------- BƯỚC 1: kiểm tra thông tin ---------- */
 $("#step1").addEventListener("submit", e => {
@@ -361,63 +590,61 @@ $("#step1").addEventListener("submit", e => {
   const id = normalizeId($("#studentId").value);
   const email = normalizeEmail($("#email").value);
 
-  if (!name || !id || !email) return showError(err, "Vui lòng nhập đủ Họ và tên, MSSV và Email.");
-  if (!isValidEmail(email)) return showError(err, "Email không hợp lệ.");
+  if (!name || !id || !email) return showError(err, "errRequired");
+  if (!isValidEmail(email)) return showError(err, "errEmail");
 
   // Chống gian lận 1: MSSV phải có trong danh sách
   const student = ROSTER[id];
-  if (!student) return showError(err, `MSSV "${id}" không có trong danh sách được phép bình chọn.`);
-
-  // Chống gian lận 2: Họ tên phải khớp với MSSV
-  if (normalizeName(name) !== normalizeName(student.name))
-    return showError(err, "Họ và tên không khớp với MSSV trong danh sách.");
+  if (!student) return showError(err, "errNotInList", { id });
 
   const db = loadDB();
   const existing = db.votes[id] || null;
 
-  // Chống gian lận 3: MSSV đã vote thì phải dùng đúng email cũ mới được sửa
-  if (existing && existing.email !== email)
-    return showError(err, "MSSV này đã bình chọn bằng một email khác. Hãy dùng đúng email lần trước để sửa vote.");
+  // Chống gian lận 2: MSSV đã vote thì phải dùng đúng email cũ mới được sửa
+  if (existing && existing.email !== email) return showError(err, "errOtherEmail");
 
-  // Chống gian lận 4: một email không được dùng cho nhiều MSSV
+  // Chống gian lận 3: một email không được dùng cho nhiều MSSV
   const emailOwner = Object.keys(db.votes).find(k => k !== id && db.votes[k].email === email);
-  if (emailOwner) return showError(err, "Email này đã được dùng để bình chọn cho một MSSV khác.");
+  if (emailOwner) return showError(err, "errEmailUsed");
 
-  showError(err, "");
-  session = { id, name: student.name, email, teamId: student.teamId, existing };
+  showError(err, null);
+  session = { id, name, email, teamId: student.teamId, existing };
   renderTeams();
   showStep(2);
 });
 
 /* ---------- BƯỚC 2: chọn team ---------- */
 function renderTeams() {
-  const own = TEAM_BY_ID[session.teamId];
+  if (!session) return;
   const ex = session.existing;
-  $("#whoBox").innerHTML =
-    `<b>${escapeHtml(session.name)}</b> · ${escapeHtml(session.id)} · team <b>${escapeHtml(own.name)}</b>` +
-    (ex ? `<br>Bạn đã vote cho <b>${escapeHtml(TEAM_BY_ID[ex.teamVoted]?.name || "?")}</b> lúc ${fmtTime(ex.updatedAt)}. Chọn lại để sửa vote.` : "");
+  const picked = document.querySelector('input[name="team"]:checked')?.value;
+  const selectedId = picked || (ex && ex.teamVoted);
 
-  $("#teamList").innerHTML = TEAMS.map(t => {
-    const isOwn = !ALLOW_SELF_VOTE && t.id === session.teamId;
-    const isCur = ex && ex.teamVoted === t.id;
+  $("#whoBox").innerHTML =
+    t("whoLine", { name: session.name, id: session.id, team: teamName(session.teamId) }) +
+    (ex ? "<br>" + t("whoVoted", { team: teamName(ex.teamVoted), time: fmtTime(ex.updatedAt) }) : "");
+
+  $("#teamList").innerHTML = TEAMS.map(tm => {
+    const isOwn = !ALLOW_SELF_VOTE && tm.id === session.teamId;
+    const isSel = !isOwn && tm.id === selectedId;
+    const isCur = ex && ex.teamVoted === tm.id;
     return `
-      <label class="team ${isOwn ? "own" : ""} ${isCur ? "selected" : ""}" data-team="${t.id}">
-        <input type="radio" name="team" value="${t.id}" ${isOwn ? "disabled" : ""} ${isCur ? "checked" : ""}>
-        <div class="block">${escapeHtml(t.block)}</div>
-        <div class="name">${escapeHtml(t.name)}
-          ${isOwn ? '<span class="badge">Team của bạn</span>' : ""}
-          ${isCur ? '<span class="badge cur">Đang chọn</span>' : ""}
+      <label class="team ${isOwn ? "own" : ""} ${isSel ? "selected" : ""}" data-team="${tm.id}">
+        <input type="radio" name="team" value="${tm.id}" ${isOwn ? "disabled" : ""} ${isSel ? "checked" : ""}>
+        <div class="block">${escapeHtml(tm.block)}</div>
+        <div class="name">${escapeHtml(tm.name)}
+          ${isOwn ? `<span class="badge">${t("badgeOwn")}</span>` : ""}
+          ${isCur ? `<span class="badge cur">${t("badgeCur")}</span>` : ""}
         </div>
-        <ul>${t.members.map(m => `<li>${escapeHtml(m.name)}</li>`).join("")}</ul>
+        <ul>${tm.members.map(m => `<li>${escapeHtml(m.name)}</li>`).join("")}</ul>
       </label>`;
   }).join("");
-  showError($("#err2"), "");
-  $("#submitVote").textContent = ex ? "Cập nhật vote" : "Gửi bình chọn";
+  $("#submitVote").textContent = t(ex ? "submitEdit" : "submitNew");
 }
 
 $("#teamList").addEventListener("change", e => {
   if (e.target.name !== "team") return;
-  showError($("#err2"), "");
+  showError($("#err2"), null);
   document.querySelectorAll(".team").forEach(el =>
     el.classList.toggle("selected", el.dataset.team === e.target.value));
 });
@@ -427,18 +654,16 @@ $("#back1").addEventListener("click", () => showStep(1));
 $("#step2").addEventListener("submit", e => {
   e.preventDefault();
   const picked = document.querySelector('input[name="team"]:checked');
-  if (!picked) return showError($("#err2"), "Vui lòng chọn một team.");
+  if (!picked) return showError($("#err2"), "errPickTeam");
   const teamVoted = picked.value;
 
   // Kiểm tra lại phía logic (không chỉ dựa vào nút disabled trên giao diện)
-  if (!TEAM_BY_ID[teamVoted]) return showError($("#err2"), "Team không hợp lệ.");
-  if (!ALLOW_SELF_VOTE && teamVoted === session.teamId)
-    return showError($("#err2"), "Bạn không thể bình chọn cho chính team của mình.");
+  if (!TEAM_BY_ID[teamVoted]) return showError($("#err2"), "errInvalidTeam");
+  if (!ALLOW_SELF_VOTE && teamVoted === session.teamId) return showError($("#err2"), "errOwnTeam");
 
   const db = loadDB();               // đọc lại để tránh ghi đè dữ liệu cũ
   const prev = db.votes[session.id];
-  if (prev && prev.email !== session.email)
-    return showError($("#err2"), "MSSV này đã bình chọn bằng email khác.");
+  if (prev && prev.email !== session.email) return showError($("#err2"), "errOtherEmail");
 
   // MSSV đã vote rồi -> hỏi xác nhận trước khi sửa vote
   if (prev) return openConfirm(prev.teamVoted, teamVoted);
@@ -457,40 +682,39 @@ function commitVote(teamVoted) {
     updatedAt: now,
     editCount: prev ? (prev.editCount || 0) + (prev.teamVoted !== teamVoted ? 1 : 0) : 0,
   };
-  if (!saveDB(db)) return showError($("#err2"), "Trình duyệt không cho lưu dữ liệu (localStorage bị chặn).");
+  if (!saveDB(db)) return showError($("#err2"), "errStorage");
 
   const changed = prev && prev.teamVoted !== teamVoted;
-  $("#doneMsg").innerHTML = prev
-    ? (changed
-        ? `Đã cập nhật vote của <b>${escapeHtml(session.name)}</b> sang team <b>${escapeHtml(TEAM_BY_ID[teamVoted].name)}</b>.`
-        : `Vote của bạn vẫn giữ nguyên cho team <b>${escapeHtml(TEAM_BY_ID[teamVoted].name)}</b>.`)
-    : `<b>${escapeHtml(session.name)}</b> đã bình chọn cho team <b>${escapeHtml(TEAM_BY_ID[teamVoted].name)}</b>.`;
+  const params = { name: session.name, team: teamName(teamVoted) };
+  setMsg($("#doneMsg"), prev ? (changed ? "doneChanged" : "doneSame") : "doneNew", params, "ok");
   session.existing = db.votes[session.id];
   showStep(3);
   renderResults();
 }
 
 /* ---------- Hộp xác nhận sửa vote ---------- */
-let pendingTeam = null;
+let pending = null; // { oldTeam, newTeam }
+function renderConfirm() {
+  if (!pending) return;
+  const { oldTeam, newTeam } = pending;
+  $("#confirmText").innerHTML = t(oldTeam === newTeam ? "confirmSame" : "confirmChange",
+    { id: session.id, old: teamName(oldTeam), new: teamName(newTeam) });
+}
 function openConfirm(oldTeam, newTeam) {
-  pendingTeam = newTeam;
-  const oldName = escapeHtml(TEAM_BY_ID[oldTeam]?.name || "?");
-  const newName = escapeHtml(TEAM_BY_ID[newTeam].name);
-  $("#confirmText").innerHTML = oldTeam === newTeam
-    ? `MSSV <b>${escapeHtml(session.id)}</b> đã vote cho team <b>${oldName}</b>. Bạn có muốn gửi lại vote cho team này không?`
-    : `MSSV <b>${escapeHtml(session.id)}</b> đã vote cho team <b>${oldName}</b>. Bạn có muốn sửa vote sang team <b>${newName}</b> không?`;
+  pending = { oldTeam, newTeam };
+  renderConfirm();
   $("#confirmModal").classList.remove("hidden");
   $("#confirmYes").focus();
 }
-function closeConfirm() { pendingTeam = null; $("#confirmModal").classList.add("hidden"); }
+function closeConfirm() { pending = null; $("#confirmModal").classList.add("hidden"); }
 $("#confirmYes").addEventListener("click", () => {
-  const team = pendingTeam;
+  const team = pending && pending.newTeam;
   closeConfirm();
   if (team) commitVote(team);
 });
 $("#confirmNo").addEventListener("click", closeConfirm);
 $("#confirmModal").addEventListener("click", e => { if (e.target.id === "confirmModal") closeConfirm(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && pendingTeam) closeConfirm(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && pending) closeConfirm(); });
 
 /* ---------- BƯỚC 3 ---------- */
 $("#editVote").addEventListener("click", () => { renderTeams(); showStep(2); });
@@ -500,7 +724,7 @@ function renderResults() {
   const db = loadDB();
   const votes = Object.entries(db.votes);
   const totalEligible = Object.keys(ROSTER).length;
-  const counts = Object.fromEntries(TEAMS.map(t => [t.id, 0]));
+  const counts = Object.fromEntries(TEAMS.map(tm => [tm.id, 0]));
   votes.forEach(([, v]) => { if (v.teamVoted in counts) counts[v.teamVoted]++; });
 
   $("#sVoted").textContent = votes.length;
@@ -510,14 +734,14 @@ function renderResults() {
   const sorted = [...TEAMS].sort((a, b) => counts[b.id] - counts[a.id]);
   const max = Math.max(1, ...Object.values(counts));
   const topCount = counts[sorted[0].id];
-  $("#resultList").innerHTML = sorted.map(t => {
-    const c = counts[t.id];
+  $("#resultList").innerHTML = sorted.map(tm => {
+    const c = counts[tm.id];
     const pct = votes.length ? Math.round(c * 100 / votes.length) : 0;
     return `
       <div class="result-row ${c > 0 && c === topCount ? "top" : ""}">
         <div class="result-head">
-          <span>${escapeHtml(t.name)} <small style="color:var(--muted);font-weight:400">${escapeHtml(t.block)}</small></span>
-          <span>${c} vote · ${pct}%</span>
+          <span>${escapeHtml(tm.name)} <small style="color:var(--muted);font-weight:500">${escapeHtml(tm.block)}</small></span>
+          <span>${t("voteCount", { n: c, pct })}</span>
         </div>
         <div class="bar"><div style="width:${c * 100 / max}%"></div></div>
       </div>`;
@@ -528,18 +752,11 @@ function renderResults() {
         <tr>
           <td>${escapeHtml(id)}</td>
           <td>${escapeHtml(v.name)}</td>
-          <td>${escapeHtml(TEAM_BY_ID[v.teamVoted]?.name || "?")}</td>
+          <td>${escapeHtml(teamName(v.teamVoted))}</td>
           <td>${v.editCount || 0}</td>
           <td>${fmtTime(v.updatedAt)}</td>
         </tr>`).join("")
-    : `<tr><td colspan="5" style="color:var(--muted)">Chưa có ai bình chọn.</td></tr>`;
-}
-
-function showResultMsg(msg, type) {
-  const el = $("#resultMsg");
-  el.className = "alert " + (type || "ok");
-  el.textContent = msg;
-  el.classList.toggle("hidden", !msg);
+    : `<tr><td colspan="5" style="color:var(--muted)">${t("noVotes")}</td></tr>`;
 }
 
 $("#exportBtn").addEventListener("click", () => {
@@ -555,14 +772,14 @@ $("#resetBtn").addEventListener("click", () => {
   $("#resetBox").classList.remove("hidden");
   $("#adminPin").value = "";
   $("#adminPin").focus();
-  showResultMsg("");
+  setMsg($("#resultMsg"), null);
 });
 $("#resetCancel").addEventListener("click", () => $("#resetBox").classList.add("hidden"));
 $("#resetConfirm").addEventListener("click", () => {
-  if ($("#adminPin").value !== ADMIN_PIN) return showResultMsg("Sai mã quản trị.", "err");
+  if ($("#adminPin").value !== ADMIN_PIN) return setMsg($("#resultMsg"), "wrongPin", null, "err");
   saveDB({ votes: {} });
   $("#resetBox").classList.add("hidden");
-  showResultMsg("Đã xoá toàn bộ dữ liệu vote.", "ok");
+  setMsg($("#resultMsg"), "resetDone", null, "ok");
   renderResults();
 });
 
@@ -574,10 +791,31 @@ document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", (
   if (btn.dataset.tab === "result") renderResults();
 }));
 
+/* ---------- Đổi ngôn ngữ ---------- */
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = lang === "en" ? "Team Vote - AI Thực Chiến" : "Vote Team - AI Thực Chiến";
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll(".lang button").forEach(b => {
+    b.classList.toggle("active", b.dataset.lang === lang);
+    b.setAttribute("aria-pressed", b.dataset.lang === lang);
+  });
+  msgState.forEach((m, el) => setMsg(el, m.key, m.params, m.type));
+  if (session) renderTeams();
+  renderConfirm();
+  renderResults();
+}
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  applyLang();
+}));
+
 // Đồng bộ khi có tab khác cùng trình duyệt ghi dữ liệu
 window.addEventListener("storage", e => { if (e.key === STORAGE_KEY) renderResults(); });
 
-renderResults();
+applyLang();
 </script>
 </body>
 </html>

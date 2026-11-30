@@ -9,16 +9,19 @@ Mở `index.html` bằng trình duyệt (double-click là chạy).
 2. Chọn 1 team (mỗi team 4–5 thành viên, lấy từ file `NHOM_AI_THUC_CHIEN.xlsx`).
 3. Gửi vote. Sau khi vote chỉ có nút **Sửa vote** (không có "Người tiếp theo"). Tab **Kết quả** hiển thị số vote của từng team và danh sách người đã vote.
 
+## Giao diện & ngôn ngữ
+- Phong cách **liquid glass** (kính mờ `backdrop-filter`) trên nền gradient **7 màu cầu vồng** chuyển động nhẹ (tự tắt nếu máy bật "giảm chuyển động").
+- Nút **VI / EN** ở góc trên để đổi ngôn ngữ; lựa chọn được nhớ trong `localStorage`. Câu chữ nằm trong object `I18N` trong `index.html`.
+
 ## Cơ chế chống gian lận
 | # | Quy tắc |
 |---|---------|
 | 1 | MSSV phải có trong danh sách nhóm (mảng `TEAMS` trong file). |
-| 2 | Họ tên phải khớp với MSSV (không phân biệt hoa thường, có dấu hay không dấu). |
-| 3 | Mỗi MSSV chỉ có **1 phiếu**; vote lại = **sửa vote** (có hộp xác nhận "Bạn đã vote, có muốn sửa không?"), không tạo phiếu mới. |
-| 4 | Muốn sửa vote phải nhập đúng email đã dùng lần đầu. |
-| 5 | Một email không được dùng cho nhiều MSSV. |
-| 6 | Không được vote cho chính team mình (đổi `ALLOW_SELF_VOTE = true` nếu muốn cho phép). |
-| 7 | Xoá toàn bộ dữ liệu cần mã quản trị (`ADMIN_PIN`, mặc định `admin123`, nhớ đổi). |
+| 2 | Mỗi MSSV chỉ có **1 phiếu**; vote lại = **sửa vote** (có hộp xác nhận "Bạn đã vote, có muốn sửa không?"), không tạo phiếu mới. |
+| 3 | Muốn sửa vote phải nhập đúng email đã dùng lần đầu. |
+| 4 | Một email không được dùng cho nhiều MSSV. |
+| 5 | Không được vote cho chính team mình (đổi `ALLOW_SELF_VOTE = true` nếu muốn cho phép). |
+| 6 | Xoá toàn bộ dữ liệu cần mã quản trị (`ADMIN_PIN`, mặc định `admin123`, nhớ đổi). |
 
 ## Giới hạn cần biết
 - `localStorage` chỉ nằm trong **một trình duyệt trên một máy**. Mỗi máy có bộ dữ liệu riêng, nên nên dùng 1 máy làm "điểm bỏ phiếu" (VD: laptop của lớp trưởng).
